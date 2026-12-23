@@ -1,0 +1,298 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f7f7f5;
+  --ink: #111111;
+  --mute: #9a9a9a;
+  --sub: #595959;
+  --line: rgba(17, 17, 17, 0.1);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 680px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#dots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.skope-nav {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2.6vw, 40px);
+  padding-top: 34px;
+  font-size: 13.5px;
+}
+
+.skope-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 10px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.skope-brand svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.skope-nav-link {
+  color: #3a3a3a;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.skope-nav-link:hover {
+  color: #000000;
+}
+
+.skope-nav-link:focus-visible,
+.skope-brand:focus-visible,
+.skope-pill:focus-visible,
+.cta-btn:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 3px;
+}
+
+.skope-pill {
+  background: #111111;
+  color: #ffffff;
+  padding: 10px 21px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-left: 10px;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.skope-pill:hover {
+  transform: translateY(-1px);
+}
+
+.copy {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 23.5%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: min(92vw, 760px);
+}
+
+.copy h1 {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  font-size: clamp(38px, 4.1vw, 70px);
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.copy h1 .mute {
+  display: block;
+  color: var(--mute);
+}
+
+.copy p {
+  margin: 20px auto 0;
+  max-width: 410px;
+  color: var(--sub);
+  font-size: clamp(13.5px, 1.05vw, 15.5px);
+  line-height: 1.48;
+}
+
+.cta {
+  display: inline-block;
+  position: relative;
+  margin-top: clamp(32px, 3.5vw, 48px);
+}
+
+.cta::before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -6px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #ffcf5a, #7dffa8, #5ad7ff, #9b7bff, #ff6fd8, #ffb36b);
+  filter: blur(9px);
+  opacity: 0.85;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, filter 0.3s ease, bottom 0.3s ease;
+}
+
+.cta-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #111111;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cta:hover::before {
+  opacity: 1;
+  filter: blur(12px);
+  bottom: -9px;
+}
+
+.cta:hover .cta-btn {
+  transform: translateY(-1px);
+}
+
+.capabilities-strip {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(28px, 6vh, 60px);
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 4.4vw, 56px);
+  padding: 0 20px;
+  color: #7b7b7b;
+}
+
+.stack-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.stack-logo:hover {
+  color: #111111;
+  transform: translateY(-1px);
+}
+
+.stack-logo:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.stack-logo svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skope-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(17, 17, 17, 0.32);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.skope-dialog {
+  position: relative;
+  width: min(94vw, 500px);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 24px 64px rgba(17, 17, 17, 0.14);
+}
+
+@media (max-width: 760px) {
+  .skope-nav {
+    justify-content: space-between;
+    padding: 20px 18px 0;
+    gap: 12px;
+  }
+
+  .skope-brand {
+    margin-right: 0;
+  }
+
+  .skope-nav-link {
+    display: none;
+  }
+
+  .skope-pill {
+    margin-left: 0;
+    padding: 9px 18px;
+  }
+
+  .copy {
+    top: 19%;
+  }
+
+  .capabilities-strip {
+    gap: 12px 22px;
+    font-size: 12.5px;
+  }
+}

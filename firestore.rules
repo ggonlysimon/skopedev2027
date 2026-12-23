@@ -1,0 +1,196 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Primitives ----
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email == 'linksundas981@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedAdminEmail()
+        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidOrderId(id) {
+      return id is string
+        && id.size() == 9
+        && id.matches('^SKP-[0-9]{5}$');
+    }
+
+    function isValidRefHash(h) {
+      return h is string
+        && h.size() == 64
+        && h.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidService(serviceId) {
+      return serviceId in ['websites', '3d-websites', 'ai-agents', 'discord-bots', 'discord-servers'];
+    }
+
+    function isValidPlanPrice(planId, amountUsd) {
+      return (planId == 'basic' && amountUsd == 4.99)
+        || (planId == 'advanced' && amountUsd == 9.99)
+        || (planId == 'pro' && amountUsd == 15)
+        || (planId == 'premium' && amountUsd == 20.49)
+        || (planId == 'supreme' && amountUsd == 49);
+    }
+
+    function isValidStatus(status) {
+      return status in ['pending_verification', 'verified', 'in_progress', 'completed', 'rejected'];
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidOrder(data, orderId) {
+      let reqKeys = [
+        'orderId',
+        'serviceId',
+        'serviceTitle',
+        'planId',
+        'planName',
+        'amountUsd',
+        'referenceHash',
+        'referenceLast4',
+        'status',
+        'refundWindowDays',
+        'createdAt',
+        'updatedAt'
+      ];
+      let optKeys = ['templateName'];
+      let hasTemplate = 'templateName' in data;
+      return data.keys().hasAll(reqKeys)
+        && data.keys().hasOnly(reqKeys.concat(optKeys))
+        && data.orderId is string && data.orderId == orderId
+        && data.serviceId is string && data.serviceId.size() <= 32 && isValidService(data.serviceId)
+        && data.serviceTitle is string && data.serviceTitle.size() >= 2 && data.serviceTitle.size() <= 60
+        && data.planId is string && data.planId.size() <= 20
+        && data.planName is string && data.planName.size() >= 2 && data.planName.size() <= 40
+        && data.amountUsd is number && isValidPlanPrice(data.planId, data.amountUsd)
+        && data.referenceHash is string && isValidRefHash(data.referenceHash)
+        && data.referenceLast4 is string && data.referenceLast4.size() >= 1 && data.referenceLast4.size() <= 6 && data.referenceLast4.matches('^[A-Z0-9]+$')
+        && data.status is string && data.status.size() <= 24 && isValidStatus(data.status)
+        && data.refundWindowDays is number && data.refundWindowDays == 3
+        && (!hasTemplate || (data.templateName is string && data.templateName.size() <= 60))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderPrivate(data, orderId) {
+      let reqKeys = [
+        'orderId',
+        'referenceHash',
+        'rawReferenceId',
+        'paymentMethod',
+        'clientName',
+        'contact',
+        'projectNotes',
+        'createdAt'
+      ];
+      return data.keys().hasAll(reqKeys)
+        && data.keys().hasOnly(reqKeys)
+        && data.orderId is string && data.orderId == orderId
+        && data.referenceHash is string && isValidRefHash(data.referenceHash)
+        && data.rawReferenceId is string && data.rawReferenceId.size() >= 4 && data.rawReferenceId.size() <= 64 && data.rawReferenceId.matches('^[A-Z0-9_\\-]+$')
+        && data.paymentMethod is string && data.paymentMethod.size() <= 40 && data.paymentMethod in ['Online Bank Transfer', 'International Wire Transfer', 'Transfer Provider (Wise / Remitly)', 'Other Bank Transfer']
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 80
+        && data.contact is string && data.contact.size() >= 3 && data.contact.size() <= 120
+        && data.projectNotes is string && data.projectNotes.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPaymentRef(data, refHash) {
+      let reqKeys = ['refHash', 'orderId', 'amountUsd', 'createdAt'];
+      return data.keys().hasAll(reqKeys)
+        && data.keys().hasOnly(reqKeys)
+        && data.refHash is string && data.refHash == refHash && isValidRefHash(data.refHash)
+        && data.orderId is string && isValidOrderId(data.orderId)
+        && data.amountUsd is number && (data.amountUsd == 4.99 || data.amountUsd == 9.99 || data.amountUsd == 15 || data.amountUsd == 20.49 || data.amountUsd == 49)
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Admins Collection (read-only lookup) ----
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // ---- Orders Collection (Public status lookup by exact ID only) ----
+    match /orders/{orderId} {
+      allow get: if isValidOrderId(orderId);
+      allow list: if isAdmin();
+
+      allow create: if isValidOrderId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().status == 'pending_verification'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/paymentRefs/$(incoming().referenceHash))
+        && getAfter(/databases/$(database)/documents/paymentRefs/$(incoming().referenceHash)).data.orderId == orderId
+        && getAfter(/databases/$(database)/documents/paymentRefs/$(incoming().referenceHash)).data.amountUsd == incoming().amountUsd
+        && existsAfter(/databases/$(database)/documents/orders/$(orderId)/private/details);
+
+      allow update: if isValidOrderId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && isAdmin()
+        && incoming().orderId == existing().orderId
+        && incoming().referenceHash == existing().referenceHash
+        && incoming().referenceLast4 == existing().referenceLast4
+        && incoming().amountUsd == existing().amountUsd
+        && incoming().planId == existing().planId
+        && incoming().serviceId == existing().serviceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if false;
+
+      // ---- Private Order Details (Admin read only) ----
+      match /private/{docId} {
+        allow get: if docId == 'details' && isValidOrderId(orderId) && isAdmin();
+        allow list: if false;
+
+        allow create: if docId == 'details'
+          && isValidOrderId(orderId)
+          && isValidOrderPrivate(incoming(), orderId)
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/orders/$(orderId))
+          && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.referenceHash == incoming().referenceHash;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // ---- Duplicate Payment Reference Lock (Immutable global uniqueness) ----
+    match /paymentRefs/{refHash} {
+      allow get: if isValidRefHash(refHash) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidRefHash(refHash)
+        && isValidPaymentRef(incoming(), refHash)
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId))
+        && getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.referenceHash == refHash;
+
+      allow update, delete: if false;
+    }
+  }
+}

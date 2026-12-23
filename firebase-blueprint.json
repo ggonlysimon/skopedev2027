@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "Public, non-PII status record for a Skope order keyed by Order ID (e.g. SKP-48219).",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "pattern": "^SKP-[0-9]{5}$",
+          "minLength": 9,
+          "maxLength": 9,
+          "description": "Human-readable unique order ID matching the document ID."
+        },
+        "serviceId": {
+          "type": "string",
+          "enum": ["websites", "3d-websites", "ai-agents", "discord-bots", "discord-servers"],
+          "maxLength": 32
+        },
+        "serviceTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["basic", "advanced", "pro", "premium", "supreme"],
+          "maxLength": 20
+        },
+        "planName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "amountUsd": {
+          "type": "number",
+          "description": "Locked one-time USD price matching the selected plan."
+        },
+        "referenceHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64,
+          "description": "Lowercase SHA-256 hash of normalized TRX/STAN/RRN reference ID."
+        },
+        "referenceLast4": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]+$",
+          "description": "Last few alphanumeric characters of the reference ID for receipt confirmation."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending_verification", "verified", "in_progress", "completed", "rejected"],
+          "maxLength": 24
+        },
+        "refundWindowDays": {
+          "type": "number",
+          "description": "Refund window in days (always 3)."
+        },
+        "templateName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "serviceId",
+        "serviceTitle",
+        "planId",
+        "planName",
+        "amountUsd",
+        "referenceHash",
+        "referenceLast4",
+        "status",
+        "refundWindowDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderPrivateDetails": {
+      "title": "OrderPrivateDetails",
+      "description": "Admin-only PII and raw payment reference ID for manual verification.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "pattern": "^SKP-[0-9]{5}$",
+          "minLength": 9,
+          "maxLength": 9
+        },
+        "referenceHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "rawReferenceId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Online Bank Transfer", "International Wire Transfer", "Transfer Provider (Wise / Remitly)", "Other Bank Transfer"],
+          "maxLength": 40
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Discord handle or email address for order updates."
+        },
+        "projectNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "referenceHash",
+        "rawReferenceId",
+        "paymentMethod",
+        "clientName",
+        "contact",
+        "projectNotes",
+        "createdAt"
+      ]
+    },
+    "PaymentRefLock": {
+      "title": "PaymentRefLock",
+      "description": "Immutable uniqueness ledger document keyed by SHA-256 hash of payment reference ID to block duplicates globally.",
+      "type": "object",
+      "properties": {
+        "refHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "orderId": {
+          "type": "string",
+          "pattern": "^SKP-[0-9]{5}$",
+          "minLength": 9,
+          "maxLength": 9
+        },
+        "amountUsd": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["refHash", "orderId", "amountUsd", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator marker document (managed out-of-band).",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Non-PII order status records readable by exact orderId. Creation requires atomic paymentRef lock and private details doc."
+    },
+    "/orders/{orderId}/private/details": {
+      "schema": { "$ref": "#/entities/OrderPrivateDetails" },
+      "description": "Admin-only private order details holding client contact info, project notes, and raw payment reference ID."
+    },
+    "/paymentRefs/{refHash}": {
+      "schema": { "$ref": "#/entities/PaymentRefLock" },
+      "description": "Immutable duplicate-prevention lock keyed by SHA-256 hash of the normalized TRX/STAN/RRN reference ID."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Optional extra admin UID allowlist; no client writes allowed."
+    }
+  }
+}

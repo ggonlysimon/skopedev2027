@@ -1,0 +1,6 @@
+{
+  "name": "Kindred",
+  "description": "Reconnecting Human Creativity. A community platform for creatives featuring a live dot-matrix halftone hands hero.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
