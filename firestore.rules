@@ -48,11 +48,11 @@ service cloud.firestore {
     }
 
     function isValidPlanPrice(planId, amountUsd) {
-      return (planId == 'basic' && amountUsd == 4.99)
-        || (planId == 'advanced' && amountUsd == 9.99)
-        || (planId == 'pro' && amountUsd == 15)
-        || (planId == 'premium' && amountUsd == 20.49)
-        || (planId == 'supreme' && amountUsd == 49);
+      return (planId == 'basic' && amountUsd == 9.98)
+        || (planId == 'advanced' && amountUsd == 19.98)
+        || (planId == 'pro' && amountUsd == 30)
+        || (planId == 'premium' && amountUsd == 40.98)
+        || (planId == 'supreme' && amountUsd == 98);
     }
 
     function isValidStatus(status) {
@@ -123,7 +123,7 @@ service cloud.firestore {
         && data.keys().hasOnly(reqKeys)
         && data.refHash is string && data.refHash == refHash && isValidRefHash(data.refHash)
         && data.orderId is string && isValidOrderId(data.orderId)
-        && data.amountUsd is number && (data.amountUsd == 4.99 || data.amountUsd == 9.99 || data.amountUsd == 15 || data.amountUsd == 20.49 || data.amountUsd == 49)
+        && data.amountUsd is number && (data.amountUsd == 9.98 || data.amountUsd == 19.98 || data.amountUsd == 30 || data.amountUsd == 40.98 || data.amountUsd == 98)
         && data.createdAt is timestamp;
     }
 

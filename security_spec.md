@@ -10,7 +10,7 @@
 
 ## 2. Adversarial Test Payloads ("Dirty Dozen")
 1. **Self-Verification Attack**: Creating `/orders/SKP-12345` with `"status": "verified"`. Expected: `PERMISSION_DENIED`.
-2. **Price Tampering Attack**: Creating `/orders/SKP-12346` with `"planId": "supreme"` and `"amountUsd": 4.99`. Expected: `PERMISSION_DENIED`.
+2. **Price Tampering Attack**: Creating `/orders/SKP-12346` with `"planId": "supreme"` and `"amountUsd": 9.98`. Expected: `PERMISSION_DENIED`.
 3. **Duplicate Reference Replay**: Submitting a second batch targeting an existing `/paymentRefs/{sameHash}`. Expected: `PERMISSION_DENIED`.
 4. **Orphan Order Without Lock**: Creating `/orders/SKP-12347` without creating `/paymentRefs/{refHash}` in the same batch. Expected: `PERMISSION_DENIED`.
 5. **Orphan Order Without Private Details**: Creating `/orders/SKP-12348` without `/orders/SKP-12348/private/details`. Expected: `PERMISSION_DENIED`.

@@ -93,9 +93,10 @@ export function OrderSection({
 
   const amountDisplay = `${activePlan.price} USD`;
 
-  const hasBankCoords = Boolean(BANK_TRANSFER.iban && BANK_TRANSFER.swift);
+  const hasIban = Boolean(BANK_TRANSFER.iban);
+  const hasSwift = Boolean(BANK_TRANSFER.swift);
   const ibanDisplay = BANK_TRANSFER.iban || 'Shared on Discord';
-  const swiftDisplay = BANK_TRANSFER.swift || 'Shared on Discord';
+  const swiftDisplay = BANK_TRANSFER.swift || 'Shared on Discord if required';
 
   const flashCopy = async (
     value: string,
@@ -114,12 +115,14 @@ export function OrderSection({
     const text = [
       `Skope Transfer Details`,
       `IBAN: ${ibanDisplay}`,
-      `SWIFT / BIC: ${swiftDisplay}`,
+      hasSwift ? `SWIFT / BIC: ${BANK_TRANSFER.swift}` : null,
       `Channels: ${BANK_TRANSFER.channelsNote}`,
       `Amount to send: ${amountDisplay}`,
       `Package: ${activePlan.name} (${activeService.title})`,
       `Refund window: ${BANK_TRANSFER.refundWindowDays} days`,
-    ].join('\n');
+    ]
+      .filter(Boolean)
+      .join('\n');
     void flashCopy(text, 'all');
   };
 
@@ -217,22 +220,22 @@ export function OrderSection({
       <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Left: Transfer details + Summary + 4 steps */}
         <div className="space-y-8 lg:col-span-5">
-          {/* International IBAN & SWIFT Transfer Card */}
+          {/* International IBAN Transfer Card */}
           <div className="rounded-2xl border border-black/12 bg-white p-6">
             <div className="space-y-4">
               <div>
                 <p className="text-[12.5px] font-medium text-[#6b6b6b]">
                   IBAN
                 </p>
-                <div className="mt-1.5 flex items-center justify-between gap-3">
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2.5">
                   <span
-                    className={`tabular-nums font-mono text-[15px] font-medium text-[#111] sm:text-[16px] ${
-                      hasBankCoords ? '' : 'text-[#595959]'
+                    className={`tabular-nums break-all font-mono text-[14.5px] font-semibold tracking-[0.01em] sm:text-[15.5px] ${
+                      hasIban ? 'text-[#111]' : 'text-[#595959]'
                     }`}
                   >
                     {ibanDisplay}
                   </span>
-                  {hasBankCoords && (
+                  {hasIban && (
                     <button
                       type="button"
                       onClick={() => flashCopy(BANK_TRANSFER.iban, 'iban')}
@@ -260,13 +263,13 @@ export function OrderSection({
                 </p>
                 <div className="mt-1.5 flex items-center justify-between gap-3">
                   <span
-                    className={`tabular-nums font-mono text-[15px] font-medium text-[#111] sm:text-[16px] ${
-                      hasBankCoords ? '' : 'text-[#595959]'
+                    className={`tabular-nums font-mono text-[13.5px] ${
+                      hasSwift ? 'font-medium text-[#111]' : 'font-sans text-[#595959]'
                     }`}
                   >
                     {swiftDisplay}
                   </span>
-                  {hasBankCoords && (
+                  {hasSwift && (
                     <button
                       type="button"
                       onClick={() => flashCopy(BANK_TRANSFER.swift, 'swift')}

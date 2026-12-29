@@ -7,9 +7,9 @@ export const DISCORD_URL = 'https://discord.gg/HhJAPa8nFK';
 export const PORTFOLIO_URL = 'https://mohammadibrahim.ai.studio';
 
 export const BANK_TRANSFER = {
-  iban: '',
+  iban: 'PK67UNIL0109000251847861',
   swift: '',
-  channelsNote: 'Send via international wire transfer or online banking using IBAN and SWIFT / BIC.',
+  channelsNote: 'Send via online banking, transfer provider (Wise / Remitly), or international wire transfer.',
   refundWindowDays: 3,
 } as const;
 
@@ -88,8 +88,8 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'basic',
     name: 'Basic',
-    price: '$4.99',
-    numericPrice: 4.99,
+    price: '$9.98',
+    numericPrice: 9.98,
     summary: 'Starting point for a clean, focused single build.',
     includesLine: 'Base scope for your selected service',
     deliveryNote: 'Fastest turnaround',
@@ -97,8 +97,8 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'advanced',
     name: 'Advanced',
-    price: '$9.99',
-    numericPrice: 9.99,
+    price: '$19.98',
+    numericPrice: 19.98,
     summary: 'Expanded structure and extra polish over Basic.',
     includesLine: 'Everything in Basic, plus added depth',
     deliveryNote: 'Short turnaround',
@@ -106,8 +106,8 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'pro',
     name: 'Pro',
-    price: '$15',
-    numericPrice: 15,
+    price: '$30',
+    numericPrice: 30,
     summary: 'Balanced tier for growing brands and active communities.',
     includesLine: 'Everything in Advanced, plus wider scope',
     deliveryNote: 'Standard turnaround',
@@ -115,8 +115,8 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'premium',
     name: 'Premium',
-    price: '$20.49',
-    numericPrice: 20.49,
+    price: '$40.98',
+    numericPrice: 40.98,
     summary: 'Multi-part build with room for richer detail.',
     includesLine: 'Everything in Pro, plus fuller setup',
     deliveryNote: 'Extended build window',
@@ -124,8 +124,8 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: 'supreme',
     name: 'Supreme',
-    price: '$49',
-    numericPrice: 49,
+    price: '$98',
+    numericPrice: 98,
     summary: 'Largest standard one-time scope across every service.',
     includesLine: 'Everything in Premium, complete standard build',
     deliveryNote: 'Full 1–8 day window',
